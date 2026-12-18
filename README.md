@@ -1,232 +1,219 @@
-##  Water and Hydrate by TIP5P Molecular Dynamics Simulation ##
+## Water and Hydrate by TIP5P Molecular Dynamics Simulation
 
-We study the microwave heating of water and ice by means of the TIP5P molecular dynamics 
-simulation with if_xyz2=.true., and that of methane hydrate with if_xyz1=.true. by the same code.
+We study the microwave heating of water and ice by means of the TIP5P molecular dynamics
+simulation with if\_xyz2=.true., and that of methane hydrate with if\_xyz1=.true. by this same code.
 
-This is the second generation code against the first one of 3-point SPC/E shake/rattle algorithm 
-to study the microwave heating of water and ice. It was shown clearly in the first generation code that 
-the ice below 273 K becomes a crystal and is not melted against the strong electric field of microwaves 
-(JCP, 2007, Ref. 1). The new results by the 5-body rotation coordinate system and TIP5P-Ewald model 
+This is the second generation code, against the first 3-point SPC/E shake/rattle algorithm, 
+to study the microwave heating of water and ice. It was shown clearly in the first generation code that
+the ice below 273 K becomes a crystal and is not melted against the strong electric field of microwaves
+(JCP, 2007, Ref. 1). The new results by the 5-body rotation coordinate system and TIP5P-Ewald model
 are shown below and the PDF in the arXiv Library: https://arxiv.org/abs/2311.01182 (2023, 2024).
 
-The five-point molecules for water are used known as the TIP5P-Ewald model. 
-The five-water molecules are specified to calculate two hydrogens q_H= 0.241e 
-and negative two hydrogens q_L= -0.241e with e the electron charge. 
-The fifth oxygen atom of q_O= 0.0 is to correlate with adjacent molecules 
-using the Lennard-Jones potential Psi(r)= eps_A/r^12 -eps_B /r^6 (Ref. 2). 
-The time step dt= 0.25 fs (2.5 x 10^-16 s) is acceptable for the initial exc=0 run 
+The five-point molecules for water are used known as the TIP5P-Ewald model.
+The five-water molecules are specified to calculate two hydrogens q\_H= 0.241e
+and negative two hydrogens q\_L= -0.241e with e the electron charge.
+The fifth oxygen atom of q\_O= 0.0 is to correlate with adjacent molecules
+using the Lennard-Jones potential Psi(r)= eps\_A/r^12 -eps\_B /r^6 (Ref. 2).
+The time step dt= 0.25 fs (2.5 x 10^-16 s) is acceptable for the initial exc=0 run
 of five periods of time and the continuous exc>0 run.
 The fictitious effect of self-diffusion is remarked in the next section.
 
-The fortran code with MPI is given in the file @p3mtip5p07a.f03 with additional files as 
-param_tip5D07a.h, TIP507_config.start0, and initial coordinates 1cx666a.exyz and 
-quaternions 1cx666a.q. Its description of the code is shown at README.md and also 
-PDF documents of this repository. The latter documents are "Water_TIP5P_Simulation.pdf" 
-for numerical coding, and for the physics simulation run by 
-"Water_and_hydrate_molecules_by_TIP5P_code.pdf". 
-The freezing ice state by microwaves, which is our theory discovery in JCP 2007 mentioned 
-above, remains basically the same due to the structure of six-membered ice ! 
+The fortran code with MPI is given in the file @p3mtip5p07a.f03 with additional files as
+param\_tip5D07a.h, TIP507\_config.start0, and initial coordinates 1cx666a.exyz and
+quaternions 1cx666a.q. Its description of the code is shown at README.md and also
+PDF documents of this repository. The latter documents are "Water\_TIP5P\_Simulation.pdf"
+for numerical coding, and for the physics simulation run by
+"Water\_and\_hydrate\_molecules\_by\_TIP5P\_code.pdf".
+The freezing ice state by microwaves, which is our theory discovery in JCP 2007 mentioned
+above, remains basically the same due to the structure of six-membered ice !
 
-The four-body TIP4P/2005 code has been tested, where the oxygen site plays the LJ potentials, 
-the two H sites are positively charged and the negatively charged/massless M site is placed 
-along the H-O-H angle bisector. 
-However, the water energy with the exc=0 dryrun increases rather rapidly and is almost 
+The four-body TIP4P/2005 code has been tested, where the oxygen site plays the LJ potentials,
+the two H sites are positively charged and the negatively charged/massless M site is placed
+along the H-O-H angle bisector.
+However, the water energy with the exc=0 dryrun increases rather rapidly and is almost
 mixed in the four-atom sites of O-H-H-M. One should decrease the time step as half or less,
-and run the simulation again. The time step dt= 0.125 fs (1.25 x 10^-16 s), which 
+and run the simulation again. The time step dt= 0.125 fs (1.25 x 10^-16 s), which
 is a half of the initial one, can be acceptable at the basic level with much noises.
 The time step may be dt=0.0065 at the exc > 0 case with much running cost !
 
-It is unlike the five-atom TIP5P/Ew code with symmetric positive H-H and negative 
-L-L sites. On the other hand, there occurs self-diffusion for the TIP5P code 
+It is unlike the five-atom TIP5P/Ew code with symmetric positive H-H and negative
+L-L sites. On the other hand, there occurs self-diffusion for the TIP5P code
 which must be corrected below.
 
-### Note: P3Mtip5 Simulation Code is Self-Diffusive and Must be Subtracted ###
+### Note: P3Mtip5 Simulation Code is Self-Diffusive and Must be Subtracted
 
-The TIP5P simulation code is said to be accurate, but 
-is noted that self-diffusion of the p3mTIP5P simulation code is so high, 
+The TIP5P simulation code is said to be accurate, but
+is noted that self-diffusion of the p3mTIP5P simulation code is so high,
 namely, as much as 60 percents of the basic kinetic energy.
-One must subtract the kinetic energy. First, the exc= 0 run by initial five periods 
+One must subtract the kinetic energy. First, the exc= 0 run by initial five periods
 (not used) and five periods of time are made.
-Then in the second, the subtraction is done for any exc> 0 run in t> t_initial, 
-typically that is t_initial= 50000 in 10 fs, and to be continued on.
-The real kinetic energy is the kinetic energy minus the self-diffusion subtracted.  
+Then in the second, the subtraction is done for any exc> 0 run in t> t\_initial,
+typically that is t\_initial= 50000 in 10 fs, and to be continued on.
+The real kinetic energy is the kinetic energy minus the self-diffusion subtracted.
 
-Methane hydrate is simulated by switching to if_xyz1=.true. of the TIP5P code, 
-like with the SPC/E code (Ref. 3). We need the initial coordinate file mh3.exyz and quaternions mh3.q. 
-It runs up to t= 1.7 x 10^(-8) s with E_x = 3. x 10^7 V/cm, which is terminated suddenly due to 
-collapse of methane hydrate. Energies and scatter plots of molecules, the distribution of cosine's 
+Methane hydrate is simulated by switching to if\_xyz1=.true. of the TIP5P code,
+like with the SPC/E code (Ref. 3). We need the initial coordinate file mh3.exyz and quaternions mh3.q.
+It runs up to t= 1.7 x 10^(-8) s with E\_x = 3. x 10^7 V/cm, which is terminated suddenly due to
+collapse of methane hydrate. Energies and scatter plots of molecules, the distribution of cosine's
 in the x-direction are shown in the PDF file "MDTip5pWater-8.pdf", the new version at https://arxiv.org/abs/2311.01182v8 (2024).
 
-As natural resources, however, the methanes are 30 times environmentally more hazardous 
-materials than carbon dioxide. The methane hydrate that will be mined and then burnt in air 
+As natural resources, however, the methanes are 30 times environmentally more hazardous
+materials than carbon dioxide. The methane hydrate that will be mined and then burnt in air
 should be confined back to the deep interior of the earth if we need it as natural resources.
 
 
-### Molecular Dynamics Simulation by the TIP5P Model ###
-   
-   Motohiko Tanaka, Ph.D., Nagoya, Japan
+
+### Molecular Dynamics Simulation by the TIP5P Model
+
+Motohiko Tanaka, Ph.D., Nagoya, Japan
 
 Summary
 
-a. Five sites are oxygen (O), hydrogens ($H_1, H_2$), and the virtual sites ($L_1, L_2$). They have charges of 0.0, 0.241e, -0.241e, respectively. The $L_1, L_2$ are  geometrically known from H-O-H and called the dummy sites.
+a. Five sites are oxygen (O), hydrogens ($H\_1, H\_2$), and the virtual sites ($L\_1, L\_2$). They have charges of 0.0, 0.241e, -0.241e, respectively. The $L\_1, L\_2$ are  geometrically known from H-O-H and called the dummy sites.
 
-b. Position $\bm{R}_{j}$ and velocity $\bm{V}_{j}$ are for the translation of $j=1-N/5$ and that of $\bm{r}_{i}$ for the rotation of $j=1-N/5$ molecules and $i=1-N$ atoms. Rotation coordinate $ (x_{i},y_{i},z_{i})$ means for the five sites. Separation of translation and rotation coordinates is done at the starting step..
+b. Position $\\bm{R}*{j}$ and velocity $\\bm{V}*{j}$ are for the translation of $j=1-N/5$ and that of $\\bm{r}*{i}$ for the rotation of $j=1-N/5$ molecules and $i=1-N$ atoms. Rotation coordinate $ (x*{i},y\_{i},z\_{i})$ means for the five sites. Separation of translation and rotation coordinates is done at the starting step..
 
 c. The half time step is first executed for a predictor, and the full step is made for a corrector.
 
-d. Before the end of one step, the forces are calculated at $\bm{r}_{i}=\bm{R}_{j}+(A11*xr(i)+A21*yr(i)+A31*zr(i))$, with $(xr,yr,zr)$ being the rotation of principal coordinates, and the three sites out of $i=1\hspace{-3pt}-\hspace{-3pt}N$, and the L sites are calculated by algebraic operation. 
+d. Before the end of one step, the forces are calculated at $\\bm{r}*{i}=\\bm{R}*{j}+(A11*xr(i)+A21*yr(i)+A31\*zr(i))$, with $(xr,yr,zr)$ being the rotation of principal coordinates, and the three sites out of $i=1\\hspace{-3pt}-\\hspace{-3pt}N$, and the L sites are calculated by algebraic operation.
 
 e. After correction of quaternions, go to the beginning of the cycle. The leap-frog method is used for the plasmas and waters.
 
 
+
 * Each step consists of translation (1), rotation (2)-(4), and the addition of field (5)-(8).
-
 0. Read the quaternions from the file, read(30) e0,e1,e2,e3 with j=1-N/5.
-
-1. Sum the sites, $ d\bm{N_{j}}/dt=\sum_{k=1}^{5} \bm{F}_{i,k}/m_{j}, 
-d\bm{R}_{j}/dt=\bm{V}_{j} $ with the translational motion. The (xr,yr,zr) and $ (Im_x,Im_y,Im_z) $ of molecules are the constants of time.
-
-2. $ d\bm{L}_{j}/dt= \sum_{k=1}^{5}
-(y_{k}F_{i,k}^{z}-z_{k}F_{i.k}^{y},
- z_{k}F_{i,k}^{x}-x_{k}F_{i.k}^{z},
- x_{k}F_{i,k}^{y}-y_{k}F_{i.k}^{x}) $ for the rotation matrix,
+1. Sum the sites, $ d\\bm{N\_{j}}/dt=\\sum\_{k=1}^{5} \\bm{F}*{i,k}/m*{j},
+d\\bm{R}*{j}/dt=\\bm{V}*{j} $ with the translational motion. The (xr,yr,zr) and $ (Im\_x,Im\_y,Im\_z) $ of molecules are the constants of time.
+2. $ d\\bm{L}*{j}/dt= \\sum*{k=1}^{5}
+(y\_{k}F\_{i,k}^{z}-z\_{k}F\_{i.k}^{y},
+z\_{k}F\_{i,k}^{x}-x\_{k}F\_{i.k}^{z},
+x\_{k}F\_{i,k}^{y}-y\_{k}F\_{i.k}^{x}) $ for the rotation matrix,
 summation over five sites.
-
-3. $ \omega_{j,\alpha}=(A_{\alpha 1}L_{x}+A_{\alpha 2}L_{y}
-+A_{\alpha 3}L_{z})/Im_{\alpha} $ for speices $A_{\alpha \beta}$
-and moment inertia $\rm{Im}_{\alpha}$ for $\alpha=x,y,z$.
-
-4. $ d\bm{q}_{j}/dt= (\Delta t/2) 
-(-e_{1}\omega_{x}-e_{2}\omega_{y}-e_{3}\omega_{z}, 
-e_{0}\omega_{x}-e_{3}\omega_{y}+e_{2}\omega_{z}, 
-e_{3}\omega_{x}+e_{0}\omega_{y}-e_{1}\omega_{z},
--e_{2}\omega_{x}+e_{1}\omega_{y}+e_{0}\omega_{z}) $
-for $\bm{q}_{j}$, $\bm{\omega}$, $(e_{0},e_{1},e_{2},e_{3})$ by the Goldstein's book, and get a new rotation matrix.
-
-5. Get a new rotation matrix of $ A(e_{0},e_{1},e_{2},e_{3}) $
+3. $ \\omega\_{j,\\alpha}=(A\_{\\alpha 1}L\_{x}+A\_{\\alpha 2}L\_{y}
++A\_{\\alpha 3}L\_{z})/Im\_{\\alpha} $ for speices $A\_{\\alpha \\beta}$
+and moment inertia $\\rm{Im}\_{\\alpha}$ for $\\alpha=x,y,z$.
+4. $ d\\bm{q}*{j}/dt= (\\Delta t/2)
+(-e*{1}\\omega\_{x}-e\_{2}\\omega\_{y}-e\_{3}\\omega\_{z},
+e\_{0}\\omega\_{x}-e\_{3}\\omega\_{y}+e\_{2}\\omega\_{z},
+e\_{3}\\omega\_{x}+e\_{0}\\omega\_{y}-e\_{1}\\omega\_{z},
+-e\_{2}\\omega\_{x}+e\_{1}\\omega\_{y}+e\_{0}\\omega\_{z}) $
+for $\\bm{q}*{j}$, $\\bm{\\omega}$, $(e*{0},e\_{1},e\_{2},e\_{3})$ by the Goldstein's book, and get a new rotation matrix.
+5. Get a new rotation matrix of $ A(e\_{0},e\_{1},e\_{2},e\_{3}) $
 of the time step.
-
-6. The rotation $ \bm{r}_{i}$ and $(xr_{i},yr_{i},zr_{i})$ are:
-\begin{equation*}
- \bm{r}_{i}=\bm{R}_{j}+
-\begin{pmatrix}
-A_{11} & A_{21} & A_{31} \\ 
-A_{12} & A_{22} & A_{32} \\
-A_{13} & A_{23} & A_{33} 
-\end{pmatrix}
-\begin{pmatrix}
-xr_{i} \\ yr_{i} \\ zr_{i}
-\end{pmatrix}
-\end{equation*}
-at three sites $\bm{r}_{i}$ plus the virtual sites (i=1-N), and $\bm{R}_{j}$ from \textit{Nr.1}.
-
-7. Coulomb and LJ forces of the four sites and the oxygen site are calculated, which are  very heavily consumed of CPU. 
-
+6. The rotation $ \\bm{r}*{i}$ and $(xr*{i},yr\_{i},zr\_{i})$ are:
+\\begin{equation\*}
+\\bm{r}*{i}=\\bm{R}*{j}+
+\\begin{pmatrix}
+A\_{11} \& A\_{21} \& A\_{31} \\
+A\_{12} \& A\_{22} \& A\_{32} \\
+A\_{13} \& A\_{23} \& A\_{33}
+\\end{pmatrix}
+\\begin{pmatrix}
+xr\_{i} \\ yr\_{i} \\ zr\_{i}
+\\end{pmatrix}
+\\end{equation\*}
+at three sites $\\bm{r}*{i}$ plus the virtual sites (i=1-N), and $\\bm{R}*{j}$ from \\textit{Nr.1}.
+7. Coulomb and LJ forces of the four sites and the oxygen site are calculated, which are  very heavily consumed of CPU.
 8. Corrections of quaternions at every 10 steps are executed, and go to the new time step.
 
 
-### The Lennard-Jones Potential ###
+
+### The Lennard-Jones Potential
 
 With the Coulombic interactions, the Lennard-Jones 12-6 potential is adopted,
-A=3.85x10^(-8) erg Ang^(12), B=4.36x10^(-11) erg Ang^(6) for TIP5P-Ewald sum's case, 
+A=3.85x10^(-8) erg Ang^(12), B=4.36x10^(-11) erg Ang^(6) for TIP5P-Ewald sum's case,
 and A=4.17x10^(-8) erg Ang^(12), B=4.24x10^(-11) erg Ang^(6) for TIP4P.
 
-Other parameters are: r(OH)=0.9572 Ang, Delta(HOH)=104.52 Ang. r(OM)=0.15 Ang is used 
-for the TIP4P case, where the equipartition line of the virtual M sites is on the plane 
-that equally separates the HOH angle. 
+Other parameters are: r(OH)=0.9572 Ang, Delta(HOH)=104.52 Ang. r(OM)=0.15 Ang is used
+for the TIP4P case, where the equipartition line of the virtual M sites is on the plane
+that equally separates the HOH angle.
 
-### In Order to Start a Run ###
+### In Order to Start a Run
 
-To start a simulation of water cluster with the TIP5P code, the adjacent 4x4 hydrogen pairs of molecules 
+To start a simulation of water cluster with the TIP5P code, the adjacent 4x4 hydrogen pairs of molecules
 are summed electrostatically, and also the oxygen pairs are coupled by TIP5P Lennard-Jones potentials (Ref. 5).
 
 1. To get an initial state, we make the size of at least a 6x6x6 water cluster for numerical stability.
-Short-range Coulombic and long-range forces are best separated for interactions, where the short-range 
-forces for r>r_LJ ranges are made to be spatially dumped.
-
+Short-range Coulombic and long-range forces are best separated for interactions, where the short-range
+forces for r>r\_LJ ranges are made to be spatially dumped.
 2. Around a given temperature, a dryrun is executed at least for 5 periods that is 10^(-9) seconds.
 The long dryrun of a simulation is very important !!
+3. Then, we may be ready to apply the electric field E\_x= E\_0\*sin(\\omega \*time) in the x-direction to excite the
+electric dipole interactions of water. For the moment, we give the electric field 10 GHz where
+the electric field E\_0 and electric dipole p\_0 are of the order of 5x10^(-3) eV.
+The E\_0 value can be as small as 5x10^(-4) eV for the 6x6x6 water cluster.
 
-3. Then, we may be ready to apply the electric field E_x= E_0*sin(\omega *time) in the x-direction to excite the 
-electric dipole interactions of water. For the moment, we give the electric field 10 GHz where 
-the electric field E_0 and electric dipole p_0 are of the order of 5x10^(-3) eV.
-The E_0 value can be as small as 5x10^(-4) eV for the 6x6x6 water cluster.
-
-### To Obtain the Initial Equilibrium for 298 K ###
+### To Obtain the Initial Equilibrium for 298 K
 
 To give uniform random noises to molecules, an equilibration takes extremely a long time of periods.
-Thus, we try to use salt ions where 6x6x6 water clusters are fully strengthend with 64 Na(+) and 64 Cl(-) ions 
-at t=1000, and waited by t=1700. Then, the salt ions are gradually removed by t=4700, and only water 
+Thus, we try to use salt ions where 6x6x6 water clusters are fully strengthend with 64 Na(+) and 64 Cl(-) ions
+at t=1000, and waited by t=1700. Then, the salt ions are gradually removed by t=4700, and only water
 molecules are continued at least for 5 periods of t=50,000 before the real simulation run is again started from t=0.
 
-The simulation run is shown in the next section in the PDF document with color pictures, 
-"Molecular_Dynamics_Simulation_of_Water_and_Ice_by_TIP5P_Code.pdf".
+The simulation run is shown in the next section in the PDF document with color pictures,
+"Molecular\_Dynamics\_Simulation\_of\_Water\_and\_Ice\_by\_TIP5P\_Code.pdf".
 
 It is noted that we impose the NVE ensemble simulation so that the box size is constant.
-In the water heating of our daily experiment, however, the system is open and an energy goes out 
+In the water heating of our daily experiment, however, the system is open and an energy goes out
 to the surrounding system. It is possible to have rapid heating of hot bubbling water.
 
-### Figures of TIP5P-Model Simulations ###
+### Figures of TIP5P-Model Simulations
 
-Molecular dynamics simulations of water and ice, and/or methane hydrate, are shown by using the TIP5P-Ewald model, 
-and the current file is "Water_and_hydrate_by_molecular_dynamics_TIP5P_code.pdf" in this repository (Ref. 5).
+Molecular dynamics simulations of water and ice, and/or methane hydrate, are shown by using the TIP5P-Ewald model,
+and the current file is "Water\_and\_hydrate\_by\_molecular\_dynamics\_TIP5P\_code.pdf" in this repository (Ref. 5).
 
-Figures in the color PDF file are water and ice and/or methane hydrate that include the energy of molecules, 
-3-dimensional scatter plots, pair distribtion functions of oxygen and hydrogen atoms, and 
+Figures in the color PDF file are water and ice and/or methane hydrate that include the energy of molecules,
+3-dimensional scatter plots, pair distribtion functions of oxygen and hydrogen atoms, and
 cosine distribution functions in the x-direction.
 
 Generally speaking, water is heated by microwaves where its heating efficiency is highest at 0 Celsius.
 Below 273 K, however, ice is frozen and not heated by the electric field.
-Methane hydrate that is excited by microwaves application is heated and eventually collapsed. 
+Methane hydrate that is excited by microwaves application is heated and eventually collapsed.
 
-### Necessary Files of the Repository ###
+### Necessary Files of the Repository
 
-Files for simulation runs: 
+Files for simulation runs:
 
-!*   1. @p3mtip5p07a.f03 : simulation code                       
+!\*   1. @p3mtip5p07a.f03 : simulation code
 
-!*   2. param_tip5p_D07a.h : parameter file 1, be constants      
+!\*   2. param\_tip5p\_D07a.h : parameter file 1, be constants
 
-!*   3. TIP507_config.start0 : parameter file 2, kstart=0 or 2   
+!\*   3. TIP507\_config.start0 : parameter file 2, kstart=0 or 2
 
-!*      and/or TIP507_config.start1 : kstart=1 or 3              
+!\*      and/or TIP507\_config.start1 : kstart=1 or 3
 
-!*   4. Initial files of water and ice: 1c666a.exyz and 1c666a.q
+!\*   4. Initial files of water and ice: 1c666a.exyz and 1c666a.q
 
-Post-processing files:                                
+Post-processing files:
 
-!*   * @lplotip507.f03 - the final history of energy             
+!\*   \* @lplotip507.f03 - the final history of energy
 
-!*   * @dipol_seqtip507.f03 - dipole Ex field                    
+!\*   \* @dipol\_seqtip507.f03 - dipole Ex field
 
-!*   * @iceplotip507.f03  - for 3D plot for x,y,z                
+!\*   \* @iceplotip507.f03  - for 3D plot for x,y,z
 
-!*   * @wat_radtip507.f03 - radial distribution functions        
-                                                         
+!\*   \* @wat\_radtip507.f03 - radial distribution functions
+
 References of Numerical Technique:
 
-!* 1) M.Tanaka, J.Comput.Phys., vol. 79, 206 (1988).   
+!\* 1) M.Tanaka, J.Comput.Phys., vol. 79, 206 (1988).
 
-!* 2) M.Tanaka, J.Comput.Phys., vol.107, 124 (1993).   
+!\* 2) M.Tanaka, J.Comput.Phys., vol.107, 124 (1993).
 
-!* 3) M.Tanaka, Comput.Phys.Comm., vol.87, 117 (1995). 
+!\* 3) M.Tanaka, Comput.Phys.Comm., vol.87, 117 (1995).
 
-!*  4) M.Tanaka, Comput.Phys.Comm., vol.241, 56 (2019). 
+!\*  4) M.Tanaka, Comput.Phys.Comm., vol.241, 56 (2019).
 
 
-### References ### 
- 
+
+### References
+
 1. M. Tanaka and M. Sato, Microwave heating of water, ice and saline solution: Molecular dynamics study, J.Chem.Phys., 126, 034509 (2007).
-
 2. "Classical Mechanics", H. Goldstein, C. Poolee, J. Safko, 3rd Edition, Pearson Education Inc., England (2003); 古典力学，吉岡書店 (2006).
-
 3. M. Tanaka, M. Sato, S. Nakatani, Microwave heating and collapse of methane hydrate by molecular dynamics simulations, https://arxiv.org/1909.01024, Cornell University, USA (2019).
-
 4. M. Matsumoto, T. Yagasaki, and H. Tanaka,"GenIce: Hydrogen-Disordered Ice
 Generator", J. Comput. Chem. 39, 61-64 (2017).
-
 5. M. Tanaka, Molecular dynamics simulation of methane hydrate by means of the TIP5P-Ewald model,
 https://arxiv.org/2311.01182, Cornell University Library, USA (2023, 2024).
-
-
 
