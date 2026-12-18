@@ -78,7 +78,7 @@ d. Before the end of one step, the forces are calculated at $\\bm{r}*{i}=\\bm{R}
 e. After correction of quaternions, go to the beginning of the cycle. The leap-frog method is used for the plasmas and waters.
 
 Each step consists of translation (1), rotation (2)-(4), and the addition of field (5)-(8).
-0. Read the quaternions from the file, read(30) e0,e1,e2,e3 with j=1-N/5.
+0. Read the quaternions from the file, read(30) e0,e1,e2,e3 with j=1 -- N/5.
 1. Sum the sites, $ d\\bm{N\_{j}}/dt=\\sum\_{k=1}^{5} \\bm{F}*{i,k}/m*{j},
 d\\bm{R}*{j}/dt=\\bm{V}*{j} $ with the translational motion. The (xr,yr,zr) and $ (Im\_x,Im\_y,Im\_z) $ of molecules are the constants of time.
 2. $ d\\bm{L}*{j}/dt= \\sum*{k=1}^{5}
