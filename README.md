@@ -62,10 +62,8 @@ materials than carbon dioxide. The methane hydrate that will be mined and then b
 should be confined back to the deep interior of the earth if we need it as natural resources.
 
 
-
-### Molecular Dynamics Simulation by the TIP5P Model
-
-Motohiko Tanaka, Ph.D., Nagoya, Japan
+### Molecular Dynamics Simulation by the TIP5P Model, 
+by Motohiko Tanaka, Ph.D., Nagoya, Japan
 
 Summary
 
